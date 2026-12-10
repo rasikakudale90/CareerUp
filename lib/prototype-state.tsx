@@ -229,6 +229,26 @@ const PrototypeContext = createContext<PrototypeContextType | undefined>(undefin
 
 const LOCAL_STORAGE_BASE_KEY = "careerup_state_v4";
 
+function migrateCareerPathsToINR(paths: CareerPath[]): CareerPath[] {
+  return paths.map((c) => {
+    if (c.avgSalary && c.avgSalary.includes("$")) {
+      const fresh = CAREER_PATHS.find((fc) => fc.id === c.id);
+      return { ...c, avgSalary: fresh ? fresh.avgSalary : "₹14 LPA – ₹26 LPA" };
+    }
+    return c;
+  });
+}
+
+function migrateJobMatchesToINR(jobs: JobListing[]): JobListing[] {
+  return jobs.map((j) => {
+    if (j.salaryRange && j.salaryRange.includes("$")) {
+      const fresh = SAMPLE_JOB_MATCHES.find((fj) => fj.id === j.id);
+      return { ...j, salaryRange: fresh ? fresh.salaryRange : "₹14 LPA – ₹26 LPA" };
+    }
+    return j;
+  });
+}
+
 export function getTimeBasedGreeting(): string {
   const hour = new Date().getHours();
   if (hour >= 5 && hour < 12) {
@@ -298,7 +318,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
               setSelectedCareerId(parsed.selectedCareerId);
             }
             if (parsed.careerPaths && Array.isArray(parsed.careerPaths)) {
-              setCareerPaths(parsed.careerPaths);
+              setCareerPaths(migrateCareerPathsToINR(parsed.careerPaths));
             }
             if (parsed.skillGaps && Array.isArray(parsed.skillGaps)) {
               setSkillGaps(parsed.skillGaps);
@@ -313,7 +333,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
               setCustomSimulatedSkills(parsed.customSimulatedSkills);
             }
             if (parsed.jobMatches && Array.isArray(parsed.jobMatches)) {
-              setJobMatches(parsed.jobMatches);
+              setJobMatches(migrateJobMatchesToINR(parsed.jobMatches));
             }
             if (parsed.notifications && Array.isArray(parsed.notifications)) {
               setNotifications(parsed.notifications);
@@ -422,11 +442,11 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
         setSavedPassword(parsed.savedPassword);
         localStorage.setItem("careerup_active_user", JSON.stringify(userObj));
         setStudentProfile(parsed.studentProfile || { ...EMPTY_STUDENT_PROFILE, id: userObj.id, name: userObj.name, avatarUrl: userObj.avatarUrl });
-        setCareerPaths(parsed.careerPaths && Array.isArray(parsed.careerPaths) ? parsed.careerPaths : EMPTY_CAREER_PATHS);
+        setCareerPaths(parsed.careerPaths && Array.isArray(parsed.careerPaths) ? migrateCareerPathsToINR(parsed.careerPaths) : EMPTY_CAREER_PATHS);
         setSelectedCareerId(parsed.selectedCareerId || EMPTY_CAREER_PATHS[0].id);
         setSkillGaps(parsed.skillGaps && Array.isArray(parsed.skillGaps) ? parsed.skillGaps : []);
         setRoadmap(parsed.roadmap && Array.isArray(parsed.roadmap) ? parsed.roadmap : []);
-        setJobMatches(parsed.jobMatches && Array.isArray(parsed.jobMatches) ? parsed.jobMatches : EMPTY_JOB_MATCHES);
+        setJobMatches(parsed.jobMatches && Array.isArray(parsed.jobMatches) ? migrateJobMatchesToINR(parsed.jobMatches) : EMPTY_JOB_MATCHES);
         setCustomSimulatedSkills(parsed.customSimulatedSkills && Array.isArray(parsed.customSimulatedSkills) ? parsed.customSimulatedSkills : []);
         setActiveSimSkillIds(parsed.activeSimSkillIds && Array.isArray(parsed.activeSimSkillIds) ? parsed.activeSimSkillIds : []);
         setNotifications(parsed.notifications && Array.isArray(parsed.notifications) ? parsed.notifications : []);
