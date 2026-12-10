@@ -11,7 +11,7 @@ import {
   TrendingUp,
   ArrowRight,
   Compass,
-  DollarSign,
+  IndianRupee,
   Layers,
   Bot,
   RotateCcw,
@@ -57,7 +57,7 @@ export default function WhatIfPage() {
   const totalLift =
     simulatedSkills.filter((s) => s.added).reduce((sum, s) => sum + Math.round(s.impactScore * 0.5), 0);
 
-  const benchmarkCompRange = totalLift > 0 ? "$145k – $185k" : "$130k – $165k";
+  const benchmarkCompRange = totalLift > 0 ? "₹18 LPA – ₹32 LPA" : "₹12 LPA – ₹22 LPA";
 
   const handleAddCustomSkill = (e: React.FormEvent) => {
     e.preventDefault();
@@ -154,7 +154,7 @@ export default function WhatIfPage() {
           </div>
 
           <div className="mt-4 pt-3 border-t border-[var(--border-color)] text-[10px] text-[var(--text-secondary)] flex items-center justify-between flex-wrap gap-2">
-            <span>ℹ️ <strong>Illustrative Benchmark:</strong> Salary ranges reflect public 2025–2026 tech compensation bands (Levels.fyi). Simulation does not guarantee employment or compensation offers.</span>
+            <span>ℹ️ <strong>Illustrative Benchmark:</strong> Salary ranges reflect illustrative 2025–2026 India tech compensation bands (₹ LPA). Simulation does not guarantee employment or compensation offers.</span>
             <span className="text-[var(--accent)] font-semibold">Scenario Sandbox Only</span>
           </div>
         </div>

@@ -272,7 +272,7 @@ function JobMatchContent() {
           title: customRoleTitle,
           location: "Remote / Hybrid (US)",
           workType: "Remote",
-          salaryRange: "$135,000 – $175,000 (Illustrative market benchmark)",
+          salaryRange: "₹14 LPA – ₹26 LPA (Illustrative India market benchmark)",
           matchPercentage: matchPct,
           postedDate: "Parsed Just Now",
           requiredSkills,
