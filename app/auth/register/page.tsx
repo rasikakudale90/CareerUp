@@ -44,6 +44,7 @@ export default function RegisterPage() {
         degree: formData.degree,
         graduationYear: formData.graduationYear,
         targetRole: formData.targetRole,
+        password: formData.password,
       });
       setLoading(false);
       router.push("/dashboard");

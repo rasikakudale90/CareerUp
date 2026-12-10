@@ -1,0 +1,21 @@
+Rohan Deshmukh
+MLOps & Cloud Platform Engineer
+rohan.deshmukh@nitk.edu.in | github.com/rohandeshmukh | Bengaluru, India
+
+EDUCATION
+NIT Karnataka — B.Tech in Information Technology (2026)
+
+SKILLS
+Containers & Orchestration: Docker, Kubernetes, K8s, Helm, Terraform, Infrastructure as Code
+Cloud & CI/CD: AWS, GCP, Linux, GitHub Actions, CI/CD, Git
+ML Serving & Observability: vLLM, Triton, MLOps, MLflow, Prometheus, Grafana, OpenTelemetry, Python, FastAPI
+
+EXPERIENCE
+Cloud & MLOps Intern — InfraScale Cloud (May 2025 - Aug 2025)
+- Provisioned multi-zone Kubernetes clusters on AWS using Terraform and Helm for GPU inference workloads.
+- Deployed vLLM and Triton model serving endpoints with Prometheus and Grafana dashboards, cutting p99 latency by 42%.
+- Automated Docker image vulnerability scanning and zero-downtime rollouts via GitHub Actions CI/CD.
+
+PROJECTS
+- KubeServe — Autoscaling LLM Inference Platform on Kubernetes (Kubernetes, Docker, vLLM, Terraform, Prometheus)
+- TraceOps — Distributed OpenTelemetry & Grafana Alerting Stack (Grafana, OpenTelemetry, Python, AWS)

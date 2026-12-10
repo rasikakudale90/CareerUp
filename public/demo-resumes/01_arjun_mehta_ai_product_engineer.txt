@@ -1,0 +1,21 @@
+Arjun Mehta
+AI Product Engineer | Next.js, TypeScript & Applied LLM Interfaces
+arjun.mehta@iitb.ac.in | github.com/arjunmehta | Mumbai, India
+
+EDUCATION
+Indian Institute of Technology Bombay — B.Tech in Computer Science & Engineering (2026)
+
+SKILLS
+Frontend & UI: React, Next.js, TypeScript, JavaScript, Tailwind CSS, Framer Motion, Design Systems
+Backend & AI: Python, FastAPI, Gemini API, OpenAI API, Prompt Engineering, RAG, Vector DB, pgvector
+Tooling: Git, GitHub Actions, CI/CD, PostgreSQL, REST APIs
+
+EXPERIENCE
+AI Product Engineering Intern — LinearFlow Labs (May 2025 - Aug 2025)
+- Built streaming multimodal AI chat interfaces in Next.js and TypeScript serving 15,000+ monthly active users.
+- Designed RAG-backed semantic search endpoints using FastAPI, pgvector, and Gemini APIs, cutting latency by 38%.
+- Led weekly sprint demos and collaborated with product designers on reusable Tailwind CSS design tokens.
+
+PROJECTS
+- PulseStudio — Real-time AI Copilot for Product Specs (Next.js, TypeScript, Gemini, Tailwind CSS, FastAPI)
+- PromptBench — Interactive LLM Evaluation Playground (React, Python, PostgreSQL, REST API)

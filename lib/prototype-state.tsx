@@ -17,6 +17,7 @@ import {
   SAMPLE_JOB_MATCHES,
   AI_INSIGHTS,
 } from "./mock-data";
+import { parseResumeFileToProfile } from "./resume-parser";
 
 export interface AuthUser {
   id: string;
@@ -33,6 +34,7 @@ export interface SignUpData {
   degree: string;
   graduationYear: string;
   targetRole?: string;
+  password?: string;
 }
 
 export function getAIAvatarUrl(name: string, style: "bottts" | "adventurer" | "identicon" | "lorelei" = "bottts", seedOverride?: string): string {
@@ -44,7 +46,7 @@ export function getAIAvatarUrl(name: string, style: "bottts" | "adventurer" | "i
 export function calculateDynamicCareerMatches(skills: { name: string; proficiency: number }[]): CareerPath[] {
   const skillNames = skills.map((s) => s.name.toLowerCase());
 
-  const calculateScore = (targetSkills: string[], base: number) => {
+  const calculateScore = (targetSkills: string[]) => {
     let matches = 0;
     targetSkills.forEach((ts) => {
       if (skillNames.some((sn) => sn.includes(ts.toLowerCase()) || ts.toLowerCase().includes(sn))) {
@@ -52,23 +54,23 @@ export function calculateDynamicCareerMatches(skills: { name: string; proficienc
       }
     });
     const ratio = matches / Math.max(1, targetSkills.length);
-    return Math.min(98, Math.max(50, Math.round(55 + ratio * 43)));
+    return Math.min(98, Math.max(48, Math.round(48 + ratio * 50)));
   };
 
   return CAREER_PATHS.map((career) => {
     let matchScore = career.matchScore;
     if (career.id === "ai-product-engineer") {
-      matchScore = calculateScore(["react", "next", "typescript", "fastapi", "python", "llm", "tailwind"], 90);
+      matchScore = calculateScore(["react", "next", "typescript", "fastapi", "python", "gemini", "openai", "tailwind", "rag"]);
     } else if (career.id === "fullstack-ai-dev") {
-      matchScore = calculateScore(["react", "node", "typescript", "python", "sql", "apis", "fastapi"], 86);
+      matchScore = calculateScore(["react", "node", "typescript", "python", "sql", "postgresql", "rest", "fastapi", "docker"]);
     } else if (career.id === "data-scientist-applied-ml") {
-      matchScore = calculateScore(["python", "pandas", "pytorch", "machine learning", "statistics", "sql", "rag"], 80);
+      matchScore = calculateScore(["python", "pandas", "pytorch", "scikit", "statistic", "sql", "rag", "fine-tuning"]);
     } else if (career.id === "ux-ai-researcher") {
-      matchScore = calculateScore(["user experience", "react", "tailwind", "design", "communication", "storytelling"], 76);
+      matchScore = calculateScore(["figma", "tailwind", "accessibility", "react", "framer", "communication"]);
     } else if (career.id === "mlops-platform-engineer") {
-      matchScore = calculateScore(["docker", "kubernetes", "python", "ci/cd", "redis", "cloud", "fastapi"], 70);
+      matchScore = calculateScore(["docker", "kubernetes", "terraform", "aws", "ci/cd", "prometheus", "vllm", "python"]);
     } else if (career.id === "solutions-architect-ai") {
-      matchScore = calculateScore(["architecture", "apis", "sql", "communication", "security", "cloud"], 74);
+      matchScore = calculateScore(["architecture", "aws", "security", "sql", "microservices", "communication", "grpc"]);
     }
 
     return {
@@ -98,16 +100,27 @@ export function calculateDynamicRadarScores(skills: { name: string; category: st
 
 // Helper to calculate job matches for candidate skills
 export function calculateDynamicJobMatches(skills: { name: string }[]): JobListing[] {
-  const candidateSkillNames = skills.map((s) => s.name.toLowerCase());
+  const candidateTokens = skills.flatMap((s) =>
+    s.name
+      .toLowerCase()
+      .split(/[\s/,&()]+/)
+      .filter((t) => t.length >= 2)
+  );
 
   return SAMPLE_JOB_MATCHES.map((job) => {
-    const matchedSkills = job.requiredSkills.filter((req) =>
-      candidateSkillNames.some((cs) => cs.includes(req.toLowerCase()) || req.toLowerCase().includes(cs))
-    );
+    const matchedSkills = job.requiredSkills.filter((req) => {
+      const reqTokens = req
+        .toLowerCase()
+        .split(/[\s/,&()]+/)
+        .filter((t) => t.length >= 2);
+      return reqTokens.some((rt) =>
+        candidateTokens.some((ct) => ct.includes(rt) || rt.includes(ct))
+      );
+    });
     const missingSkills = job.requiredSkills.filter((req) => !matchedSkills.includes(req));
     const matchPercentage = Math.min(
       99,
-      Math.max(50, Math.round((matchedSkills.length / Math.max(1, job.requiredSkills.length)) * 100))
+      Math.max(15, Math.round((matchedSkills.length / Math.max(1, job.requiredSkills.length)) * 100))
     );
 
     return {
@@ -123,14 +136,38 @@ export function calculateDynamicJobMatches(skills: { name: string }[]): JobListi
 // Helper to compute skill gaps based on top career track and candidate skills
 export function calculateDynamicSkillGaps(topCareer: CareerPath, skills: { name: string }[]): SkillGapItem[] {
   const candidateSkillNames = skills.map((s) => s.name.toLowerCase());
-  
-  return SKILL_GAPS.map((gap) => {
-    const isPresent = candidateSkillNames.some((cs) => cs.includes(gap.name.toLowerCase().split(" ")[0]));
+  const trackGaps = (topCareer.keyMissingSkills || []).map((missingName, idx): SkillGapItem => {
+    const keyword = missingName.toLowerCase().split(/[\s/(]+/)[0];
+    const isPresent = candidateSkillNames.some((cs) => cs.includes(keyword));
     return {
-      ...gap,
-      currentLevel: isPresent ? 65 : 20,
+      id: `gap-track-${idx + 1}`,
+      name: missingName,
+      category: idx === 0 ? "Critical" : "Advantage",
+      currentLevel: isPresent ? 68 : 20,
+      requiredLevel: 85,
+      estimatedHours: 16 + idx * 4,
+      relevanceScore: 95 - idx * 4,
+      marketDemand: idx === 0 ? "Very High" : "High",
+      recommendedAction: `Build a production-grade ${missingName} project tailored for ${topCareer.title} roles.`,
+      resources: [
+        { title: `${missingName} Architecture & Best Practices`, provider: "CareerUp Lab" },
+        { title: `Official ${missingName.split("/")[0].trim()} Documentation`, provider: "Official Docs" },
+      ],
     };
   });
+
+  const baseGaps = SKILL_GAPS.filter(
+    (g) => !trackGaps.some((tg) => tg.name.toLowerCase().includes(g.name.toLowerCase().split(" ")[0]))
+  ).map((gap) => {
+    const keyword = gap.name.toLowerCase().split(" ")[0];
+    const isPresent = candidateSkillNames.some((cs) => cs.includes(keyword));
+    return {
+      ...gap,
+      currentLevel: isPresent ? 70 : 20,
+    };
+  });
+
+  return [...trackGaps, ...baseGaps].slice(0, 6);
 }
 
 interface PrototypeContextType {
@@ -367,6 +404,9 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
     if (savedUserSession) {
       try {
         const parsed = JSON.parse(savedUserSession);
+        if (parsed.savedPassword && password && parsed.savedPassword !== password) {
+          return false;
+        }
         const userObj: AuthUser = parsed.currentUser || {
           id: `user-${Date.now()}`,
           name: userName,
@@ -449,6 +489,19 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
     setStudentProfile(newProfile);
     setCurrentUser(userObj);
     localStorage.setItem("careerup_active_user", JSON.stringify(userObj));
+    try {
+      const storageKey = getUserStorageKey(userEmail);
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          isAuthenticated: true,
+          hasUploadedResume: false,
+          currentUser: userObj,
+          studentProfile: newProfile,
+          savedPassword: data.password || undefined,
+        })
+      );
+    } catch {}
     setHasUploadedResume(false);
     setActiveSimSkillIds([]);
     setCustomSimulatedSkills([]);
@@ -484,12 +537,22 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
     setCurrentUser(null);
     setHasUploadedResume(false);
     setStudentProfile(INITIAL_STUDENT_PROFILE);
+    setSelectedCareerId(CAREER_PATHS[0].id);
+    setCareerPaths(CAREER_PATHS);
+    setSkillGaps(SKILL_GAPS);
     setRoadmap(INITIAL_ROADMAP.map((m) => ({
       ...m,
       tasks: m.tasks.map((t) => ({ ...t, completed: false })),
     })));
     setActiveSimSkillIds([]);
     setCustomSimulatedSkills([]);
+    setJobMatches(SAMPLE_JOB_MATCHES.map((j) => ({ ...j, applied: false })));
+    setNotifications(
+      AI_INSIGHTS.map((item, idx) => ({
+        ...item,
+        unread: idx === 0,
+      }))
+    );
     try {
       localStorage.removeItem("careerup_active_user");
     } catch {}
@@ -536,7 +599,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
         status: "in-progress",
         tasks: [
           {
-            id: `t-dyn-101-${Date.now()}`,
+            id: `t-dyn-101-${updatedSkills.length}`,
             title: `Build Hands-On Implementation of ${dynamicSkillGaps[0]?.name?.split("(")[0]?.trim() || "Core Skill"}`,
             description: dynamicSkillGaps[0]?.recommendedAction || "Develop and deploy benchmark project showcasing production capability.",
             estimatedHours: dynamicSkillGaps[0]?.estimatedHours || 12,
@@ -545,7 +608,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
             readinessDelta: 5,
           },
           {
-            id: `t-dyn-102-${Date.now()}`,
+            id: `t-dyn-102-${updatedSkills.length}`,
             title: `Create Performance Benchmarks & Integration Tests`,
             description: "Validate p99 latency SLAs and automated regression suites.",
             estimatedHours: 8,
@@ -554,7 +617,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
             readinessDelta: 3,
           },
           {
-            id: `t-dyn-103-${Date.now()}`,
+            id: `t-dyn-103-${updatedSkills.length}`,
             title: `Publish Architecture Breakdown & Open-Source Artifact`,
             description: "Document design trade-offs and share with engineering recruiters.",
             estimatedHours: 6,
@@ -573,7 +636,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
         status: "locked",
         tasks: [
           {
-            id: `t-dyn-201-${Date.now()}`,
+            id: `t-dyn-201-${updatedSkills.length}`,
             title: `Master ${dynamicSkillGaps[1]?.name?.split("(")[0]?.trim() || "Advanced Workflows"}`,
             description: dynamicSkillGaps[1]?.recommendedAction || "Construct deterministic workflows with automated error recovery.",
             estimatedHours: 14,
@@ -582,7 +645,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
             readinessDelta: 4,
           },
           {
-            id: `t-dyn-202-${Date.now()}`,
+            id: `t-dyn-202-${updatedSkills.length}`,
             title: "Build Production-Ready Integration with Telemetry",
             description: "Instrument full-stack tracing, error logging, and performance metrics.",
             estimatedHours: 10,
@@ -601,7 +664,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
         status: "locked",
         tasks: [
           {
-            id: `t-dyn-301-${Date.now()}`,
+            id: `t-dyn-301-${updatedSkills.length}`,
             title: "Multi-Stage Docker & Cloud Microservice Deployment",
             description: "Build slim container images and configure automated cloud deployment pipelines.",
             estimatedHours: 8,
@@ -620,7 +683,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
         status: "locked",
         tasks: [
           {
-            id: `t-dyn-401-${Date.now()}`,
+            id: `t-dyn-401-${updatedSkills.length}`,
             title: `Deploy Capstone AI Showcase for ${dynamicTopCareer.title}`,
             description: "Publish live portfolio project with public documentation and interactive demo.",
             estimatedHours: 16,
@@ -667,124 +730,24 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  // Universal Resume File Parser (handles ANY uploaded resume file)
+  // Universal Resume File Parser (reads actual file contents & calibrates all 6 systems)
   const parseAndUploadResumeFile = async (file: File) => {
     if (!isAuthenticated || !currentUser) return;
-    const fileNameLower = file.name.toLowerCase();
-    const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ");
-    const candidateName = cleanName.charAt(0).toUpperCase() + cleanName.slice(1);
 
-    // Try sending to backend if available
+    // Optional background sync to FastAPI if configured
     try {
+      const rawApiUrl = process.env.NEXT_PUBLIC_API_URL || "https://careerup-h35y.onrender.com";
+      const apiBase = rawApiUrl.endsWith("/api/v1") ? rawApiUrl : `${rawApiUrl.replace(/\/$/, "")}/api/v1`;
       const formData = new FormData();
       formData.append("file", file);
-      fetch("http://localhost:8000/api/v1/resume/upload", {
+      fetch(`${apiBase}/resume/upload`, {
         method: "POST",
         body: formData,
       }).catch(() => {});
     } catch {}
 
-    // Multi-persona & Custom Resume Detection
-    if (fileNameLower.includes("alex") || fileNameLower.includes("morgan") || fileNameLower.includes("data") || fileNameLower.includes("ml")) {
-      updateProfileFromResume({
-        name: "Alex Morgan",
-        title: "Applied Machine Learning & Data Systems Engineer",
-        university: "UC Berkeley / CS 2025",
-        degree: "B.S. in Computer Science & Statistics",
-        graduationYear: "2025",
-        summary: "Data scientist and machine learning practitioner with strong mathematical modeling, Python, PyTorch, and SQL experience.",
-        careerDNASummary: "Analytical thinker with deep statistical foundations, seeking applied machine learning engineering and RAG architecture roles.",
-        radarScores: {
-          technical: 88,
-          analytical: 94,
-          communication: 78,
-          leadership: 74,
-          domainKnowledge: 90,
-        },
-        skills: [
-          { name: "Python & Pandas", category: "Technical", proficiency: 94, verified: true },
-          { name: "PyTorch & Transformers", category: "Technical", proficiency: 90, verified: true },
-          { name: "SQL & Data Warehouses", category: "Technical", proficiency: 88, verified: true },
-          { name: "Statistical Modeling & A/B Testing", category: "Analytical", proficiency: 92, verified: true },
-          { name: "RAG & Vector Embeddings", category: "Technical", proficiency: 85, verified: true },
-          { name: "Scikit-Learn & Feature Stores", category: "Technical", proficiency: 86, verified: true },
-          { name: "FastAPI & Model Serving", category: "Technical", proficiency: 80, verified: true },
-          { name: "Technical Research & Writing", category: "Communication", proficiency: 82, verified: true },
-        ],
-        strengths: [
-          "Deep statistical and mathematical rigor",
-          "Production PyTorch model training and evaluation",
-          "Advanced data engineering and SQL query optimization",
-        ],
-        blindspots: [
-          "Frontend React / Next.js reactive UI development",
-          "Production Kubernetes orchestration and Helm deployments",
-        ],
-      });
-    } else if (fileNameLower.includes("rasika") || fileNameLower.includes("kudale") || fileNameLower.includes("architect")) {
-      updateProfileFromResume({
-        name: "Rasika Kudale",
-        title: "AI Systems & Full-Stack Architect",
-        university: "Top Tech University",
-        degree: "B.Tech Computer Science & AI",
-        graduationYear: "2026",
-        summary: "AI systems engineer with deep expertise in Next.js, LLM multi-agent pipelines, FastAPI, and reactive full-stack web applications.",
-        careerDNASummary: "Pioneering builder with strong systems engineering foundations and exceptional mastery of full-stack AI orchestration.",
-        radarScores: {
-          technical: 96,
-          analytical: 92,
-          communication: 90,
-          leadership: 88,
-          domainKnowledge: 92,
-        },
-        skills: [
-          { name: "Next.js 16 & React 19", category: "Technical", proficiency: 98, verified: true },
-          { name: "TypeScript & JavaScript", category: "Technical", proficiency: 95, verified: true },
-          { name: "FastAPI & Python 3.12", category: "Technical", proficiency: 94, verified: true },
-          { name: "LangGraph & Multi-Agent Loops", category: "Technical", proficiency: 92, verified: true },
-          { name: "PostgreSQL & pgvector", category: "Technical", proficiency: 90, verified: true },
-          { name: "Tailwind CSS & UI Tokens", category: "Technical", proficiency: 96, verified: true },
-          { name: "System Architecture Decomposition", category: "Analytical", proficiency: 94, verified: true },
-          { name: "Technical Storytelling & Empathy", category: "Communication", proficiency: 90, verified: true },
-        ],
-        strengths: [
-          "Elite frontend craft, GSAP animations and UI performance",
-          "Production agentic pipelines and tool-calling systems",
-          "Rapid zero-to-one fullstack system prototyping",
-        ],
-        blindspots: [
-          "Hardware-level CUDA kernel optimization",
-          "Multi-cloud enterprise governance & SOC2 compliance",
-        ],
-      });
-    } else {
-      // Dynamic Custom Resume Ingestion
-      updateProfileFromResume({
-        name: candidateName,
-        title: "AI Product & Software Engineer",
-        university: "Engineering University",
-        degree: "B.Tech in Computer Science & AI",
-        graduationYear: "2026",
-        summary: `Custom candidate profile parsed from ${file.name}. High demonstrated capability across modern software architecture, AI tooling, and reactive user interfaces.`,
-        careerDNASummary: `Multidimensional candidate evaluated from ${file.name}. Demonstrates strong core competencies across modern web engineering and AI pipelines.`,
-        radarScores: {
-          technical: 86,
-          analytical: 84,
-          communication: 82,
-          leadership: 78,
-          domainKnowledge: 80,
-        },
-        skills: [
-          { name: "React & Next.js", category: "Technical", proficiency: 92, verified: true },
-          { name: "TypeScript", category: "Technical", proficiency: 88, verified: true },
-          { name: "Python & FastAPI", category: "Technical", proficiency: 86, verified: true },
-          { name: "SQL & Relational Databases", category: "Technical", proficiency: 84, verified: true },
-          { name: "AI APIs & Tool Calling", category: "Technical", proficiency: 88, verified: true },
-          { name: "Problem Decomposition", category: "Analytical", proficiency: 85, verified: true },
-          { name: "Technical Communication", category: "Communication", proficiency: 82, verified: true },
-        ],
-      });
-    }
+    const parsedProfile = await parseResumeFileToProfile(file);
+    updateProfileFromResume(parsedProfile);
   };
 
   const toggleRoadmapTask = (milestoneId: string, taskId: string) => {

@@ -1,0 +1,21 @@
+Neha Kulkarni
+AI Solutions Architect & Distributed Systems Engineer
+neha.kulkarni@bits-pilani.ac.in | github.com/nehakulkarni | Hyderabad, India
+
+EDUCATION
+BITS Pilani — B.E. in Computer Science (2025)
+
+SKILLS
+Systems & Languages: Go, Golang, Rust, Java, Spring Boot, gRPC, Microservices, Distributed Systems, Kafka
+Databases & Cloud: PostgreSQL, SQL, Redis, AWS, Docker, Kubernetes
+Architecture & Security: System Design, Architecture, Scalability, Security, OAuth, JWT, SOC2, IAM, Technical Communication
+
+EXPERIENCE
+Backend Systems Intern — FinGrid Technologies (Jan 2025 - Jun 2025)
+- Engineered high-throughput Go and gRPC microservices processing 45k events/sec over Kafka with PostgreSQL persistence.
+- Implemented OAuth 2.0, JWT rotation, and IAM role-based access policies aligned with SOC2 security controls.
+- Authored system architecture RFCs and mentored 4 junior interns on distributed systems scalability.
+
+PROJECTS
+- ShieldGate — Zero-Trust API Gateway & Enterprise AI Proxy (Golang, gRPC, Redis, OAuth, JWT, AWS)
+- EventMesh — Fault-Tolerant Distributed Event Bus (Java, Spring Boot, Kafka, PostgreSQL, Docker)

@@ -1,0 +1,21 @@
+Kabir Verma
+AI Interaction & UX Engineer
+kabir.verma@nid.edu | github.com/kabirverma | Pune, India
+
+EDUCATION
+National Institute of Design & Engineering — B.Des / B.Tech in Human-Computer Interaction (2026)
+
+SKILLS
+Design & Prototyping: Figma, Wireframing, Prototyping, Design Systems, UI/UX, Accessibility, WCAG, a11y
+Frontend Engineering: React, Next.js, TypeScript, Tailwind CSS, Framer Motion, GSAP, Three.js
+Collaboration: Technical Communication, User Research, Stakeholder Presentations, Mentoring
+
+EXPERIENCE
+Product Design & Frontend Intern — CanvasAI Studio (May 2025 - Aug 2025)
+- Redesigned generative AI canvas workflows in Figma and shipped accessible React + Tailwind CSS components (WCAG AA).
+- Built micro-interactions with Framer Motion and GSAP, increasing new-user onboarding completion by 31%.
+- Presented usability study findings to engineering and product stakeholders every sprint.
+
+PROJECTS
+- AuraUI — Accessible Component Library for Streaming AI Apps (React, TypeScript, Tailwind CSS, WCAG, Figma)
+- Orbit3D — Interactive Career Visualization Prototype (Next.js, Three.js, GSAP, Framer Motion)

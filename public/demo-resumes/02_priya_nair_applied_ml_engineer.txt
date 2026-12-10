@@ -1,0 +1,21 @@
+Priya Nair
+Applied Machine Learning & Data Science Engineer
+priya.nair@berkeley.edu | github.com/priyanair | Berkeley, CA
+
+EDUCATION
+UC Berkeley — B.S. in Data Science & Applied Statistics (2025)
+
+SKILLS
+Machine Learning & AI: PyTorch, TensorFlow, Scikit-Learn, Hugging Face, Transformers, Fine-Tuning, LoRA, QLoRA, Ragas
+Data & Analytics: Python, Pandas, NumPy, Statistical Modeling, A/B Testing, Experimentation, SQL, PostgreSQL
+GenAI Systems: RAG, Retrieval-Augmented Generation, Vector DB, Qdrant, FastAPI
+
+EXPERIENCE
+Machine Learning Intern — ScaleData AI (Jun 2025 - Sep 2025)
+- Fine-tuned domain-specific Transformer models with PyTorch and LoRA, improving F1 accuracy by 11.4% on noisy text.
+- Built automated RAG evaluation pipelines using Ragas, Qdrant, and Python to benchmark hallucination rates.
+- Conducted statistical A/B testing and regression analysis across 2M+ user search queries.
+
+PROJECTS
+- MedRAG — Clinical Literature Retrieval & Verification Engine (PyTorch, Qdrant, Hugging Face, Python, SQL)
+- ChurnCast — Feature Store & Gradient Boosted Churn Predictor (Scikit-Learn, Pandas, NumPy, PostgreSQL)

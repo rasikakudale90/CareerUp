@@ -1,0 +1,21 @@
+Maya Patel
+Full-Stack AI Developer
+maya.patel@stanford.edu | github.com/mayapatel | Palo Alto, CA
+
+EDUCATION
+Stanford University — B.S. in Computer Science (2026)
+
+SKILLS
+Frontend: React, Next.js, TypeScript, JavaScript, Tailwind CSS
+Backend & APIs: Node.js, Express, Python, FastAPI, REST APIs, GraphQL, WebSockets
+Databases & Cloud: PostgreSQL, SQL, MongoDB, Redis, Docker, GitHub Actions, CI/CD, Gemini, OpenAI
+
+EXPERIENCE
+Full-Stack Software Engineering Intern — Nexus Cloud (Jun 2025 - Aug 2025)
+- Architected end-to-end customer analytics portals with Next.js, TypeScript, Node.js, and PostgreSQL.
+- Implemented Redis caching and WebSocket job queues for asynchronous OpenAI & Gemini document summarization.
+- Containerized microservices with Docker and maintained 99.9% uptime across staging and production APIs.
+
+PROJECTS
+- DevSync — Full-Stack AI Code Review & PR Assistant (Next.js, TypeScript, Node.js, FastAPI, PostgreSQL, Redis)
+- GraphStore — Multi-Tenant SaaS Starter with GraphQL & Docker (React, Express, MongoDB, Docker, GraphQL)

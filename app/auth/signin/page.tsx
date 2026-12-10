@@ -22,15 +22,21 @@ export default function SignInPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSignIn = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
 
+    setErrorMsg(null);
     setLoading(true);
     setTimeout(() => {
-      signIn(email, password);
+      const ok = signIn(email, password);
       setLoading(false);
+      if (!ok) {
+        setErrorMsg("Incorrect password for this account. Try again or use Forgot?");
+        return;
+      }
       router.push("/dashboard");
     }, 600);
   };
@@ -68,6 +74,11 @@ export default function SignInPage() {
 
             {/* Form */}
             <form onSubmit={handleSignIn} className="space-y-4">
+              {errorMsg && (
+                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400 font-medium">
+                  {errorMsg}
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                   Email Address
