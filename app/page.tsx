@@ -121,7 +121,7 @@ export default function LandingPage() {
             className="flex flex-col sm:flex-row items-center justify-center gap-3.5 mt-6 sm:mt-8 w-full sm:w-auto"
           >
             <Link
-              href="/onboarding"
+              href={isAuthenticated ? "/onboarding" : "/auth/register"}
               className="w-full sm:w-auto flex items-center justify-center gap-2.5 px-7 py-3.5 sm:px-8 sm:py-4 rounded-full bg-[var(--accent)] text-white font-semibold text-xs sm:text-sm hover:bg-[var(--accent-hover)] transition-all hover:scale-105 active:scale-95 shadow-2xl border border-white/20 group"
             >
               <span>Upload Your Resume</span>
@@ -264,7 +264,7 @@ export default function LandingPage() {
               </div>
 
               <Link
-                href="/onboarding"
+                href={isAuthenticated ? "/onboarding" : "/auth/register"}
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--accent)] text-white font-semibold text-xs hover:bg-[var(--accent-hover)] transition-all hover:scale-105 shadow-xl"
               >
                 <span>Generate Your Career DNA</span>
@@ -332,7 +332,7 @@ export default function LandingPage() {
 
                 <div className="pt-2">
                   <Link
-                    href="/onboarding"
+                    href={isAuthenticated ? "/onboarding" : "/auth/register"}
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--accent)] text-white text-xs font-semibold hover:bg-[var(--accent-hover)] transition-all shadow-xl hover:scale-105"
                   >
                     <span>Join Your Student Cohort</span>

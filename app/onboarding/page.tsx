@@ -16,11 +16,14 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
+import { SessionLoadingGate, ProtectedAuthGate } from "@/components/auth/ProtectedAuthGate";
 import { usePrototype } from "@/lib/prototype-state";
 
 export default function OnboardingPage() {
   const router = useRouter();
   const {
+    isAuthenticated,
+    isLoaded,
     parseAndUploadResumeFile,
     studentProfile,
     setStudentProfile,
@@ -105,6 +108,19 @@ export default function OnboardingPage() {
     setNewSkillInput("");
   };
 
+  if (!isLoaded) {
+    return <SessionLoadingGate />;
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <ProtectedAuthGate
+        title="Sign In to Upload Resume"
+        description="Create an account or sign in before uploading your resume so your Career DNA, skill gaps, and roadmap are securely saved to your profile."
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] flex flex-col relative overflow-hidden selection:bg-[var(--accent)] selection:text-white">
       {/* ATMOSPHERIC BACKGROUND */}
@@ -163,7 +179,20 @@ export default function OnboardingPage() {
                 {steps.map((step, idx) => {
                   const isDone = idx < currentStep;
                   const isCurrent = idx === currentStep;
-                  return (
+                  if (!isLoaded) {
+    return <SessionLoadingGate />;
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <ProtectedAuthGate
+        title="Sign In to Upload Resume"
+        description="Create an account or sign in before uploading your resume so your Career DNA, skill gaps, and roadmap are securely saved to your profile."
+      />
+    );
+  }
+
+  return (
                     <div
                       key={step.title}
                       className={`p-3.5 rounded-2xl border transition-all ${
@@ -226,7 +255,20 @@ export default function OnboardingPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   {careerPaths.map((path) => {
                     const isSelected = selectedCareerId === path.id;
-                    return (
+                    if (!isLoaded) {
+    return <SessionLoadingGate />;
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <ProtectedAuthGate
+        title="Sign In to Upload Resume"
+        description="Create an account or sign in before uploading your resume so your Career DNA, skill gaps, and roadmap are securely saved to your profile."
+      />
+    );
+  }
+
+  return (
                       <div
                         key={path.id}
                         onClick={() => setSelectedCareerId(path.id)}

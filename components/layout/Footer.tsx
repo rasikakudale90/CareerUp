@@ -3,8 +3,10 @@
 import React from "react";
 import Link from "next/link";
 import { Sparkles, ArrowRight, CheckCircle2, Globe, Share2, Send } from "lucide-react";
+import { usePrototype } from "@/lib/prototype-state";
 
 export function Footer() {
+  const { isAuthenticated } = usePrototype();
   return (
     <footer className="relative bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-t border-[var(--border-color)] overflow-hidden pt-16 pb-12 transition-colors duration-300">
       {/* Subtle Background Glow */}
@@ -40,14 +42,14 @@ export function Footer() {
 
             <div className="flex flex-wrap items-center justify-center gap-4">
               <Link
-                href="/onboarding"
+                href={isAuthenticated ? "/onboarding" : "/auth/register"}
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[var(--accent)] text-white font-semibold text-sm hover:bg-[var(--accent-hover)] transition-all hover:scale-105 shadow-2xl border border-[var(--border-color)]"
               >
                 <span>Get Your Career DNA</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/dashboard"
+                href={isAuthenticated ? "/dashboard" : "/auth/signin"}
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[var(--bg-card-subtle)] backdrop-blur-xl text-[var(--text-primary)] font-medium text-sm hover:bg-[var(--bg-card)] border border-[var(--border-color)] transition-all hover:scale-105 shadow-xl"
               >
                 <span>Explore Live Dashboard</span>

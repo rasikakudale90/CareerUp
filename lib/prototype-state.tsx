@@ -515,6 +515,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
 
   // Reactive Resume Ingestion Engine & Dynamic Multi-System Calibration (Addresses Bug 2)
   const updateProfileFromResume = (parsed: Partial<StudentProfile>) => {
+    if (!isAuthenticated || !currentUser) return;
     setHasUploadedResume(true);
 
     const updatedSkills = parsed.skills && parsed.skills.length > 0 ? parsed.skills : studentProfile.skills;
@@ -644,15 +645,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
       };
 
       if (parsed.name) {
-        const candidateEmail = `${parsed.name.toLowerCase().replace(/[^a-z0-9]/g, "")}@candidate.careerup.ai`;
-        setCurrentUser((u) => (u ? { ...u, name: parsed.name! } : {
-          id: updated.id,
-          name: parsed.name!,
-          email: candidateEmail,
-          avatarUrl: updated.avatarUrl || getAIAvatarUrl(parsed.name!),
-          role: "student",
-        }));
-        setIsAuthenticated(true);
+        setCurrentUser((u) => (u ? { ...u, name: parsed.name! } : null));
       }
 
       return updated;
@@ -676,6 +669,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
 
   // Universal Resume File Parser (handles ANY uploaded resume file)
   const parseAndUploadResumeFile = async (file: File) => {
+    if (!isAuthenticated || !currentUser) return;
     const fileNameLower = file.name.toLowerCase();
     const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ");
     const candidateName = cleanName.charAt(0).toUpperCase() + cleanName.slice(1);

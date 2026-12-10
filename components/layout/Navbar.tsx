@@ -134,7 +134,7 @@ export function Navbar() {
 
             {/* Upload Resume CTA */}
             <NextLink
-              href="/onboarding"
+              href={isAuthenticated ? "/onboarding" : "/auth/register"}
               className="hidden sm:flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white shadow-md hover:bg-[var(--accent-hover)] transition-all hover:scale-[1.02] active:scale-[0.98] shrink-0"
             >
               <span>Upload Resume</span>
