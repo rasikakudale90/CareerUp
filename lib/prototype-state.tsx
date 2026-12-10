@@ -16,6 +16,9 @@ import {
   AVAILABLE_SIMULATION_SKILLS,
   SAMPLE_JOB_MATCHES,
   AI_INSIGHTS,
+  EMPTY_STUDENT_PROFILE,
+  EMPTY_CAREER_PATHS,
+  EMPTY_JOB_MATCHES,
 } from "./mock-data";
 import { parseResumeFileToProfile } from "./resume-parser";
 
@@ -253,20 +256,16 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
-  const [studentProfile, setStudentProfile] = useState<StudentProfile>(INITIAL_STUDENT_PROFILE);
-  const [careerPaths, setCareerPaths] = useState<CareerPath[]>(CAREER_PATHS);
-  const [selectedCareerId, setSelectedCareerId] = useState<string>(CAREER_PATHS[0].id);
-  const [skillGaps, setSkillGaps] = useState<SkillGapItem[]>(SKILL_GAPS);
-  const [roadmap, setRoadmap] = useState<RoadmapMilestone[]>(INITIAL_ROADMAP);
+  const [savedPassword, setSavedPassword] = useState<string | undefined>(undefined);
+  const [studentProfile, setStudentProfile] = useState<StudentProfile>(EMPTY_STUDENT_PROFILE);
+  const [careerPaths, setCareerPaths] = useState<CareerPath[]>(EMPTY_CAREER_PATHS);
+  const [selectedCareerId, setSelectedCareerId] = useState<string>(EMPTY_CAREER_PATHS[0].id);
+  const [skillGaps, setSkillGaps] = useState<SkillGapItem[]>([]);
+  const [roadmap, setRoadmap] = useState<RoadmapMilestone[]>([]);
   const [activeSimSkillIds, setActiveSimSkillIds] = useState<string[]>([]);
   const [customSimulatedSkills, setCustomSimulatedSkills] = useState<SimulationSkill[]>([]);
-  const [jobMatches, setJobMatches] = useState<JobListing[]>(SAMPLE_JOB_MATCHES);
-  const [notifications, setNotifications] = useState<AIInsight[]>(
-    AI_INSIGHTS.map((item, idx) => ({
-      ...item,
-      unread: idx === 0,
-    }))
-  );
+  const [jobMatches, setJobMatches] = useState<JobListing[]>(EMPTY_JOB_MATCHES);
+  const [notifications, setNotifications] = useState<AIInsight[]>([]);
 
   // Helper to get storage key scoped to current user email
   const getUserStorageKey = (email?: string) => {
@@ -288,6 +287,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
             const parsed = JSON.parse(saved);
             setIsAuthenticated(true);
             setCurrentUser(parsed.currentUser || sessionUser);
+            setSavedPassword(parsed.savedPassword);
             if (typeof parsed.hasUploadedResume === "boolean") {
               setHasUploadedResume(parsed.hasUploadedResume);
             }
@@ -353,6 +353,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
             isAuthenticated: true,
             hasUploadedResume,
             currentUser,
+            savedPassword,
             studentProfile,
             selectedCareerId,
             careerPaths,
@@ -375,6 +376,7 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
     isAuthenticated,
     hasUploadedResume,
     currentUser,
+    savedPassword,
     studentProfile,
     selectedCareerId,
     careerPaths,
@@ -417,23 +419,24 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
         setIsAuthenticated(true);
         setHasUploadedResume(!!parsed.hasUploadedResume);
         setCurrentUser(userObj);
+        setSavedPassword(parsed.savedPassword);
         localStorage.setItem("careerup_active_user", JSON.stringify(userObj));
-        if (parsed.studentProfile) setStudentProfile(parsed.studentProfile);
-        if (parsed.careerPaths) setCareerPaths(parsed.careerPaths);
-        if (parsed.selectedCareerId) setSelectedCareerId(parsed.selectedCareerId);
-        if (parsed.skillGaps) setSkillGaps(parsed.skillGaps);
-        if (parsed.roadmap) setRoadmap(parsed.roadmap);
-        if (parsed.jobMatches) setJobMatches(parsed.jobMatches);
-        if (parsed.customSimulatedSkills) setCustomSimulatedSkills(parsed.customSimulatedSkills);
-        if (parsed.activeSimSkillIds) setActiveSimSkillIds(parsed.activeSimSkillIds);
-        if (parsed.notifications) setNotifications(parsed.notifications);
+        setStudentProfile(parsed.studentProfile || { ...EMPTY_STUDENT_PROFILE, id: userObj.id, name: userObj.name, avatarUrl: userObj.avatarUrl });
+        setCareerPaths(parsed.careerPaths && Array.isArray(parsed.careerPaths) ? parsed.careerPaths : EMPTY_CAREER_PATHS);
+        setSelectedCareerId(parsed.selectedCareerId || EMPTY_CAREER_PATHS[0].id);
+        setSkillGaps(parsed.skillGaps && Array.isArray(parsed.skillGaps) ? parsed.skillGaps : []);
+        setRoadmap(parsed.roadmap && Array.isArray(parsed.roadmap) ? parsed.roadmap : []);
+        setJobMatches(parsed.jobMatches && Array.isArray(parsed.jobMatches) ? parsed.jobMatches : EMPTY_JOB_MATCHES);
+        setCustomSimulatedSkills(parsed.customSimulatedSkills && Array.isArray(parsed.customSimulatedSkills) ? parsed.customSimulatedSkills : []);
+        setActiveSimSkillIds(parsed.activeSimSkillIds && Array.isArray(parsed.activeSimSkillIds) ? parsed.activeSimSkillIds : []);
+        setNotifications(parsed.notifications && Array.isArray(parsed.notifications) ? parsed.notifications : []);
         return true;
       } catch (e) {
         console.warn("Error restoring session:", e);
       }
     }
 
-    // New account session initialization for this specific user
+    // New account session initialization for this specific user (strictly zero dead data)
     const userObj: AuthUser = {
       id: `user-${Date.now()}`,
       name: userName,
@@ -442,24 +445,26 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
       role: "student",
     };
     const userProfile: StudentProfile = {
-      ...INITIAL_STUDENT_PROFILE,
+      ...EMPTY_STUDENT_PROFILE,
       id: userObj.id,
       name: userName,
       avatarUrl: userObj.avatarUrl,
-      summary: `Welcome ${userName}! Upload your resume to calibrate your true Career DNA.`,
+      summary: `Welcome ${userName}! Upload your resume to calibrate your live Career DNA.`,
     };
 
+    setSavedPassword(password);
     setStudentProfile(userProfile);
     setCurrentUser(userObj);
     localStorage.setItem("careerup_active_user", JSON.stringify(userObj));
     setHasUploadedResume(false);
+    setCareerPaths(EMPTY_CAREER_PATHS);
+    setSelectedCareerId(EMPTY_CAREER_PATHS[0].id);
+    setSkillGaps([]);
+    setRoadmap([]);
     setActiveSimSkillIds([]);
     setCustomSimulatedSkills([]);
-    setJobMatches(SAMPLE_JOB_MATCHES.map((j) => ({ ...j, applied: false })));
-    setRoadmap(INITIAL_ROADMAP.map((m) => ({
-      ...m,
-      tasks: m.tasks.map((t) => ({ ...t, completed: false })),
-    })));
+    setJobMatches(EMPTY_JOB_MATCHES);
+    setNotifications([]);
     setIsAuthenticated(true);
     return true;
   };
@@ -476,16 +481,17 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
       role: "student",
     };
     const newProfile: StudentProfile = {
-      ...INITIAL_STUDENT_PROFILE,
+      ...EMPTY_STUDENT_PROFILE,
       id: userId,
       name: data.name,
       avatarUrl: avatar,
-      university: data.university || "Global University",
+      university: data.university || "Not Specified",
       degree: data.degree || "B.Tech Computer Science",
       graduationYear: data.graduationYear || "2026",
-      summary: `Motivated student at ${data.university || "University"} targeting ${data.targetRole || "AI Engineering"} positions. Upload your resume to calibrate your true Career DNA.`,
+      summary: `Welcome ${data.name}! Upload your resume to calibrate your live Career DNA for ${data.targetRole || "AI Engineering"} roles.`,
     };
 
+    setSavedPassword(data.password);
     setStudentProfile(newProfile);
     setCurrentUser(userObj);
     localStorage.setItem("careerup_active_user", JSON.stringify(userObj));
@@ -497,19 +503,28 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
           isAuthenticated: true,
           hasUploadedResume: false,
           currentUser: userObj,
-          studentProfile: newProfile,
           savedPassword: data.password || undefined,
+          studentProfile: newProfile,
+          selectedCareerId: EMPTY_CAREER_PATHS[0].id,
+          careerPaths: EMPTY_CAREER_PATHS,
+          skillGaps: [],
+          roadmap: [],
+          activeSimSkillIds: [],
+          customSimulatedSkills: [],
+          jobMatches: EMPTY_JOB_MATCHES,
+          notifications: [],
         })
       );
     } catch {}
     setHasUploadedResume(false);
+    setCareerPaths(EMPTY_CAREER_PATHS);
+    setSelectedCareerId(EMPTY_CAREER_PATHS[0].id);
+    setSkillGaps([]);
+    setRoadmap([]);
     setActiveSimSkillIds([]);
     setCustomSimulatedSkills([]);
-    setJobMatches(SAMPLE_JOB_MATCHES.map((j) => ({ ...j, applied: false })));
-    setRoadmap(INITIAL_ROADMAP.map((m) => ({
-      ...m,
-      tasks: m.tasks.map((t) => ({ ...t, completed: false })),
-    })));
+    setJobMatches(EMPTY_JOB_MATCHES);
+    setNotifications([]);
     setIsAuthenticated(true);
     return true;
   };
@@ -535,24 +550,17 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
   const signOut = () => {
     setIsAuthenticated(false);
     setCurrentUser(null);
+    setSavedPassword(undefined);
     setHasUploadedResume(false);
-    setStudentProfile(INITIAL_STUDENT_PROFILE);
-    setSelectedCareerId(CAREER_PATHS[0].id);
-    setCareerPaths(CAREER_PATHS);
-    setSkillGaps(SKILL_GAPS);
-    setRoadmap(INITIAL_ROADMAP.map((m) => ({
-      ...m,
-      tasks: m.tasks.map((t) => ({ ...t, completed: false })),
-    })));
+    setStudentProfile(EMPTY_STUDENT_PROFILE);
+    setSelectedCareerId(EMPTY_CAREER_PATHS[0].id);
+    setCareerPaths(EMPTY_CAREER_PATHS);
+    setSkillGaps([]);
+    setRoadmap([]);
     setActiveSimSkillIds([]);
     setCustomSimulatedSkills([]);
-    setJobMatches(SAMPLE_JOB_MATCHES.map((j) => ({ ...j, applied: false })));
-    setNotifications(
-      AI_INSIGHTS.map((item, idx) => ({
-        ...item,
-        unread: idx === 0,
-      }))
-    );
+    setJobMatches(EMPTY_JOB_MATCHES);
+    setNotifications([]);
     try {
       localStorage.removeItem("careerup_active_user");
     } catch {}
@@ -931,26 +939,19 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resetState = () => {
-    setStudentProfile(INITIAL_STUDENT_PROFILE);
+    setStudentProfile(EMPTY_STUDENT_PROFILE);
     setCurrentUser(null);
+    setSavedPassword(undefined);
     setHasUploadedResume(false);
     setIsAuthenticated(false);
-    setSelectedCareerId(CAREER_PATHS[0].id);
-    setCareerPaths(CAREER_PATHS);
-    setSkillGaps(SKILL_GAPS);
-    setRoadmap(INITIAL_ROADMAP.map((m) => ({
-      ...m,
-      tasks: m.tasks.map((t) => ({ ...t, completed: false })),
-    })));
+    setSelectedCareerId(EMPTY_CAREER_PATHS[0].id);
+    setCareerPaths(EMPTY_CAREER_PATHS);
+    setSkillGaps([]);
+    setRoadmap([]);
     setActiveSimSkillIds([]);
     setCustomSimulatedSkills([]);
-    setJobMatches(SAMPLE_JOB_MATCHES.map((j) => ({ ...j, applied: false })));
-    setNotifications(
-      AI_INSIGHTS.map((item, idx) => ({
-        ...item,
-        unread: idx === 0,
-      }))
-    );
+    setJobMatches(EMPTY_JOB_MATCHES);
+    setNotifications([]);
     try {
       if (currentUser?.email) {
         const storageKey = getUserStorageKey(currentUser.email);
@@ -986,10 +987,10 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
   const totalTasksCount = allTasks.length;
   const completedTasksCount = completedTasks.length;
 
-  // Baseline score is calibrated based on verified candidate skills
-  const baselineScore = hasUploadedResume 
-    ? Math.min(85, Math.max(55, Math.round(50 + (studentProfile.skills.length * 2.5))))
-    : 48;
+  // Baseline score is calibrated based on verified candidate skills (0 until resume uploaded)
+  const baselineScore = hasUploadedResume
+    ? Math.min(85, Math.max(55, Math.round(50 + studentProfile.skills.length * 2.5)))
+    : 0;
 
   const taskDelta = completedTasks.reduce((sum, t) => sum + (t.readinessDelta || 2), 0);
 
@@ -999,7 +1000,9 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
     return sum + (item ? Math.round(item.impactScore * 0.4) : 0);
   }, 0);
 
-  const overallReadinessScore = Math.min(99, Math.max(40, baselineScore + taskDelta + simDelta));
+  const overallReadinessScore = hasUploadedResume
+    ? Math.min(99, Math.max(40, baselineScore + taskDelta + simDelta))
+    : 0;
 
   const allSimulatedSkillsWithActiveState: SimulationSkill[] = [
     ...AVAILABLE_SIMULATION_SKILLS.map((s) => ({

@@ -19,14 +19,14 @@ import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { usePrototype } from "@/lib/prototype-state";
 
 export default function ReadinessPage() {
-  const { studentProfile, overallReadinessScore, completedTasksCount, totalTasksCount, selectedCareer } = usePrototype();
+  const { hasUploadedResume, studentProfile, overallReadinessScore, completedTasksCount, totalTasksCount, selectedCareer } = usePrototype();
 
   const readinessBreakdown = [
-    { label: "Technical Execution Depth", score: Math.min(98, Math.max(60, Math.round(overallReadinessScore * 0.96))), desc: "Strong frontend architecture, React 19, FastAPI integration." },
-    { label: "AI & Model Tooling", score: overallReadinessScore, desc: "Gemini Live API streaming, RAG foundations, prompt caching." },
-    { label: "System Design & Scalability", score: Math.min(95, Math.max(50, Math.round(overallReadinessScore * 0.84))), desc: "Redis caching, rate limiting, and containerized Docker services." },
-    { label: "Portfolio Evidence & Open Source", score: Math.min(99, Math.max(65, Math.round(overallReadinessScore * 0.98))), desc: `${studentProfile.projects.length} verified project repositories with active live deployments.` },
-    { label: "Technical Interview Defense", score: Math.min(96, Math.max(55, Math.round(overallReadinessScore * 0.89))), desc: "Articulates trade-offs between latency, accuracy, and token costs." },
+    { label: "Technical Execution Depth", score: hasUploadedResume ? Math.min(98, Math.max(40, Math.round(overallReadinessScore * 0.96))) : 0, desc: "Core engineering architecture, frameworks, and API integration." },
+    { label: "AI & Model Tooling", score: hasUploadedResume ? overallReadinessScore : 0, desc: "Applied LLM APIs, RAG foundations, and prompt/model workflows." },
+    { label: "System Design & Scalability", score: hasUploadedResume ? Math.min(95, Math.max(35, Math.round(overallReadinessScore * 0.84))) : 0, desc: "Caching, database modeling, and containerized services." },
+    { label: "Portfolio Evidence & Open Source", score: hasUploadedResume ? Math.min(99, Math.max(40, Math.round(overallReadinessScore * 0.98))) : 0, desc: `${studentProfile.projects.length} verified project repositories extracted from resume.` },
+    { label: "Technical Interview Defense", score: hasUploadedResume ? Math.min(96, Math.max(35, Math.round(overallReadinessScore * 0.89))) : 0, desc: "Articulates trade-offs between latency, accuracy, and system costs." },
   ];
 
   return (

@@ -41,7 +41,7 @@ export default function RoadmapPage() {
     setExpandedMilestones((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const progressPercent = Math.round((completedTasksCount / totalTasksCount) * 100);
+  const progressPercent = totalTasksCount > 0 ? Math.round((completedTasksCount / totalTasksCount) * 100) : 0;
 
   const filteredRoadmap = activePhaseFilter === "all"
     ? roadmap
@@ -139,7 +139,22 @@ export default function RoadmapPage() {
 
         {/* Milestone Timeline List */}
         <div className="space-y-6">
-          {filteredRoadmap.map((milestone) => {
+          {filteredRoadmap.length === 0 ? (
+            <SpotlightCard className="p-8 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-color)] text-center space-y-4">
+              <h3 className="text-lg font-bold text-[var(--text-primary)]">No Roadmap Generated Yet</h3>
+              <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto">
+                Upload your resume first so CareerUp can analyze your skill gaps and generate a personalized 12-week action plan.
+              </p>
+              <Link
+                href="/onboarding"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold transition-all"
+              >
+                <span>Upload Resume to Generate Roadmap</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </SpotlightCard>
+          ) : (
+            filteredRoadmap.map((milestone) => {
             const isExpanded = !!expandedMilestones[milestone.id];
             const completedInMilestone = milestone.tasks.filter((t) => t.completed).length;
             const milestoneProgress = Math.round((completedInMilestone / milestone.tasks.length) * 100);
@@ -251,7 +266,8 @@ export default function RoadmapPage() {
                 )}
               </SpotlightCard>
             );
-          })}
+          })
+          )}
         </div>
 
         {/* 100% Roadmap Completion Celebratory Card */}

@@ -662,3 +662,43 @@ export const AI_INSIGHTS: AIInsight[] = [
     actionHref: "/what-if",
   },
 ];
+
+/** Clean, zero-data baseline for newly registered or uncalibrated accounts before resume upload. */
+export const EMPTY_STUDENT_PROFILE: StudentProfile = {
+  id: "student-new",
+  name: "Student Candidate",
+  avatarUrl: "",
+  title: "Upload Resume to Calibrate Role",
+  university: "Not Specified",
+  graduationYear: "2026",
+  degree: "Not Specified",
+  summary: "No resume uploaded yet. Upload your resume to extract your verified skills, projects, and Career DNA.",
+  skills: [],
+  radarScores: {
+    technical: 0,
+    analytical: 0,
+    communication: 0,
+    leadership: 0,
+    domainKnowledge: 0,
+  },
+  projects: [],
+  experience: [],
+  careerDNASummary: "Awaiting resume upload to compute your 5D Career DNA.",
+  strengths: [],
+  blindspots: [],
+};
+
+export const EMPTY_CAREER_PATHS: CareerPath[] = CAREER_PATHS.map((career) => ({
+  ...career,
+  matchScore: 0,
+  whyFit: [],
+  keyMissingSkills: [],
+}));
+
+export const EMPTY_JOB_MATCHES: JobListing[] = SAMPLE_JOB_MATCHES.map((job) => ({
+  ...job,
+  matchPercentage: 0,
+  matchedSkills: [],
+  missingSkills: job.requiredSkills,
+  applied: false,
+}));

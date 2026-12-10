@@ -26,7 +26,7 @@ export default function SkillGapPage() {
   const totalGapHours = skillGaps.reduce((acc, g) => acc + g.estimatedHours, 0);
   const criticalGaps = skillGaps.filter((g) => g.category === "Critical");
   const criticalGapsNames = criticalGaps.map((g) => g.name).slice(0, 2).join(" & ") || "No Critical Gaps";
-  const estimatedWeeks = Math.max(1, Math.ceil(totalGapHours / 10));
+  const estimatedWeeks = totalGapHours > 0 ? Math.ceil(totalGapHours / 10) : 0;
 
   return (
     <AppShell
